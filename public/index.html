@@ -76,6 +76,22 @@ input{max-width:180px}
 #timer{
   color:#ffbd45;
 }
+#musicButton{
+  background:#263f54;
+  color:white;
+  border:2px solid #ffbd45;
+  border-radius:25px;
+  padding:10px 20px;
+  margin-top:10px;
+}
+#musicButton:hover{
+  background:#345b73;
+}
+#musicLabel{
+  font-size:13px;
+  color:#ffe08a;
+  margin-top:5px;
+}
 </style>
 </head>
 
@@ -84,6 +100,11 @@ input{max-width:180px}
 <header>
   <h1>🌋 VOLCANO SURVIVAL</h1>
   <div>เอาชีวิตรอดจากภูเขาไฟ | Online 40 Players</div>
+
+  <button id="musicButton" onclick="toggleMusic()">
+    🔇 เปิดเสียงเพลง
+  </button>
+  <div id="musicLabel">เพลง: ปิดเสียง</div>
 </header>
 
 <main>
@@ -162,6 +183,114 @@ const socket = io();
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+
+// ==================================
+// ระบบเพลงประกอบ 3 เพลง
+// ==================================
+
+const musicTracks = {
+  lobby: new Audio("/lobby.mp3"),
+  survival: new Audio("/survival.mp3"),
+  results: new Audio("/results.mp3")
+};
+
+Object.values(musicTracks).forEach(audio=>{
+  audio.loop = true;
+  audio.volume = 0.35;
+  audio.preload = "auto";
+});
+
+let musicEnabled = false;
+let currentTrack = "lobby";
+
+const trackNames = {
+  lobby: "The Mysterious Island",
+  survival: "The Last Escape",
+  results: "The Survivors"
+};
+
+function updateMusicUI(){
+  const button = document.getElementById("musicButton");
+  const label = document.getElementById("musicLabel");
+
+  button.textContent = musicEnabled
+    ? "🔊 ปิดเสียงเพลง"
+    : "🔇 เปิดเสียงเพลง";
+
+  label.textContent = musicEnabled
+    ? "🎵 กำลังเล่น: " + trackNames[currentTrack]
+    : "🔇 เพลง: ปิดเสียง";
+}
+
+function stopAllMusic(){
+  Object.values(musicTracks).forEach(audio=>{
+    audio.pause();
+    audio.currentTime = 0;
+  });
+}
+
+function playCurrentMusic(){
+  if(!musicEnabled) return;
+
+  const audio = musicTracks[currentTrack];
+
+  if(!audio) return;
+
+  // หยุดเพลงอื่นก่อน
+  Object.entries(musicTracks).forEach(([name,track])=>{
+    if(name !== currentTrack){
+      track.pause();
+      track.currentTime = 0;
+    }
+  });
+
+  audio.play().catch(error=>{
+    console.log("เล่นเพลงไม่ได้:",error);
+    document.getElementById("musicLabel").textContent =
+      "⚠️ เล่นเพลงไม่ได้ กรุณาตรวจสอบไฟล์ MP3";
+  });
+
+  updateMusicUI();
+}
+
+function changeMusic(phase){
+  let nextTrack = "lobby";
+
+  if(phase === "run"){
+    nextTrack = "survival";
+  }
+  else if(phase === "results"){
+    nextTrack = "results";
+  }
+  else if(phase === "choose"){
+    nextTrack = "lobby";
+  }
+
+  if(currentTrack === nextTrack) return;
+
+  currentTrack = nextTrack;
+
+  if(musicEnabled){
+    playCurrentMusic();
+  }
+  else{
+    updateMusicUI();
+  }
+}
+
+function toggleMusic(){
+  musicEnabled = !musicEnabled;
+
+  if(musicEnabled){
+    playCurrentMusic();
+  }
+  else{
+    stopAllMusic();
+    updateMusicUI();
+  }
+}
+
+updateMusicUI();
 
 // โหลดภาพแผนที่จริงจาก public/map.png
 const mapImage = new Image();
@@ -292,6 +421,9 @@ socket.on("game:state",data=>{
   state = data;
   myPhase = data.phase;
 
+  // เปลี่ยนเพลงตามสถานะเกม
+  changeMusic(data.phase);
+
   document.getElementById("timer").textContent =
     data.timeLeft;
 
@@ -331,6 +463,9 @@ socket.on("game:notice",msg=>{
 });
 
 socket.on("game:results",data=>{
+  // เมื่อได้รับผลการแข่งขัน เปลี่ยนเพลง Results
+  changeMusic("results");
+
   const box = document.getElementById("results");
 
   box.innerHTML =
