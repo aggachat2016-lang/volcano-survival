@@ -6,90 +6,178 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Volcano Survival</title>
 <script src="/socket.io/socket.io.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#102b3c;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:15px;background:#183d52}
+body{
+  margin:0;
+  background:#102b3c;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header{
+  text-align:center;
+  padding:15px;
+  background:#183d52;
+}
 h1{margin:5px;color:#ffbd45}
 main{max-width:1100px;margin:auto;padding:15px}
-.panel{background:#20465a;padding:15px;border-radius:14px;margin-bottom:12px}
-input,select,button{padding:12px;border:0;border-radius:8px;margin:4px;font-size:15px}
-button{background:#ffb83d;color:#30200a;font-weight:bold;cursor:pointer}
+.panel{
+  background:#20465a;
+  padding:15px;
+  border-radius:14px;
+  margin-bottom:12px;
+}
+input,select,button{
+  padding:12px;
+  border:0;
+  border-radius:8px;
+  margin:4px;
+  font-size:15px;
+}
+button{
+  background:#ffb83d;
+  color:#30200a;
+  font-weight:bold;
+  cursor:pointer;
+}
 button:disabled{opacity:.5}
 input{max-width:180px}
 #game{
   width:100%;
   aspect-ratio:3/2;
-  background:#278ba0 url("map.png") center/100% 100% no-repeat;
+  background:#278ba0;
   border-radius:14px;
   display:block;
   touch-action:none;
 }
 #status{color:#ffe08a;font-weight:bold}
-#players{display:flex;flex-wrap:wrap;gap:7px}
-.player{background:#315c70;padding:6px 10px;border-radius:20px}
+#players{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.player{
+  background:#315c70;
+  padding:6px 10px;
+  border-radius:20px;
+}
 .hidden{display:none}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-#notice{color:#ffe08a;min-height:24px}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px;
+}
+#notice{
+  color:#ffe08a;
+  min-height:24px;
+}
+#timer{
+  color:#ffbd45;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>🌋 VOLCANO SURVIVAL</h1>
-<div>เอาชีวิตรอดจากภูเขาไฟ | Online 40 Players</div>
+  <h1>🌋 VOLCANO SURVIVAL</h1>
+  <div>เอาชีวิตรอดจากภูเขาไฟ | Online 40 Players</div>
 </header>
 
 <main>
+
 <section class="panel" id="lobby">
-<h3>🏝️ เข้าสู่เกม</h3>
-<div class="row">
-<input id="name" maxlength="16" placeholder="ชื่อผู้เล่น">
-<select id="avatar">
-<option>🐱</option><option>🐶</option><option>🐰</option>
-<option>🐻</option><option>🦊</option><option>🐼</option>
-<option>🐸</option><option>🐧</option><option>🐵</option>
-<option>🦁</option><option>🐯</option><option>🐨</option>
-</select>
-</div>
-<div class="row">
-<button onclick="createRoom()">➕ สร้างห้อง</button>
-<input id="roomCode" maxlength="6" placeholder="รหัสห้อง 6 หลัก">
-<button onclick="joinRoom()">เข้าร่วมห้อง</button>
-</div>
-<p id="status">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
-<p>รหัสห้อง: <strong id="code">------</strong></p>
-<p>ผู้เล่น: <strong id="count">0/40</strong></p>
-<div id="players"></div>
-<button id="start" class="hidden" onclick="startGame()">🚀 เริ่มเกม</button>
+  <h3>🏝️ เข้าสู่เกม</h3>
+
+  <div class="row">
+    <input id="name" maxlength="16" placeholder="ชื่อผู้เล่น">
+
+    <select id="avatar">
+      <option>🐱</option>
+      <option>🐶</option>
+      <option>🐰</option>
+      <option>🐻</option>
+      <option>🦊</option>
+      <option>🐼</option>
+      <option>🐸</option>
+      <option>🐧</option>
+      <option>🐵</option>
+      <option>🦁</option>
+      <option>🐯</option>
+      <option>🐨</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <button onclick="createRoom()">➕ สร้างห้อง</button>
+    <input id="roomCode" maxlength="6" placeholder="รหัสห้อง 6 หลัก">
+    <button onclick="joinRoom()">เข้าร่วมห้อง</button>
+  </div>
+
+  <p id="status">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
+  <p>รหัสห้อง: <strong id="code">------</strong></p>
+  <p>ผู้เล่น: <strong id="count">0/40</strong></p>
+
+  <div id="players"></div>
+
+  <button id="start" class="hidden" onclick="startGame()">
+    🚀 เริ่มเกม
+  </button>
 </section>
 
 <section class="panel">
-<div class="row" style="justify-content:space-between">
-<h3>🏝️ สนามเอาชีวิตรอด</h3>
-<h2 id="timer">15</h2>
-</div>
-<div id="notice"></div>
-<canvas id="game" width="900" height="600"></canvas>
-<p id="instruction">สร้างห้องหรือเข้าร่วมห้องเพื่อเริ่มเล่น</p>
-<div id="spectator" class="hidden">
-<strong>👻 โหมดผู้ชม</strong><br>
-<button onclick="cheer('👏')">👏</button>
-<button onclick="cheer('❤️')">❤️</button>
-<button onclick="cheer('🔥')">🔥</button>
-<button onclick="cheer('😂')">😂</button>
-</div>
+  <div class="row" style="justify-content:space-between">
+    <h3>🏝️ สนามเอาชีวิตรอด</h3>
+    <h2 id="timer">15</h2>
+  </div>
+
+  <div id="notice"></div>
+
+  <canvas id="game" width="900" height="600"></canvas>
+
+  <p id="instruction">
+    สร้างห้องหรือเข้าร่วมห้องเพื่อเริ่มเล่น
+  </p>
+
+  <div id="spectator" class="hidden">
+    <strong>👻 โหมดผู้ชม</strong><br>
+    <button onclick="cheer('👏')">👏</button>
+    <button onclick="cheer('❤️')">❤️</button>
+    <button onclick="cheer('🔥')">🔥</button>
+    <button onclick="cheer('😂')">😂</button>
+  </div>
 </section>
 
 <section class="panel">
-<h3>🏆 ผลการแข่งขัน</h3>
-<div id="results">รอเริ่มการแข่งขัน...</div>
+  <h3>🏆 ผลการแข่งขัน</h3>
+  <div id="results">รอเริ่มการแข่งขัน...</div>
 </section>
+
 </main>
 
 <script>
 const socket = io();
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+
+// โหลดภาพแผนที่จริงจาก public/map.png
+const mapImage = new Image();
+mapImage.src = "/map.png";
+
+mapImage.onload = () => {
+  document.getElementById("notice").textContent =
+    "✅ โหลดแผนที่สำเร็จแล้ว";
+  draw();
+};
+
+mapImage.onerror = () => {
+  document.getElementById("notice").textContent =
+    "⚠️ โหลด map.png ไม่สำเร็จ กรุณาตรวจสอบว่าไฟล์อยู่ในโฟลเดอร์ public";
+  draw();
+};
 
 let roomCode = "";
 let room = null;
@@ -99,58 +187,101 @@ let isHost = false;
 let myPhase = "lobby";
 
 socket.on("connect",()=>{
-  myId=socket.id;
+  myId = socket.id;
   status("เชื่อมต่อเซิร์ฟเวอร์แล้ว");
+  draw();
 });
-socket.on("disconnect",()=>status("การเชื่อมต่อขาดหาย กำลังเชื่อมใหม่..."));
-socket.on("connect_error",()=>status("เชื่อมต่อไม่ได้ กรุณาตรวจสอบเซิร์ฟเวอร์"));
+
+socket.on("disconnect",()=>{
+  status("การเชื่อมต่อขาดหาย กำลังเชื่อมใหม่...");
+});
+
+socket.on("connect_error",()=>{
+  status("เชื่อมต่อไม่ได้ กรุณาตรวจสอบเซิร์ฟเวอร์");
+});
 
 function status(text){
-  document.getElementById("status").textContent=text;
+  document.getElementById("status").textContent = text;
 }
+
 function playerInfo(){
   return {
-    name:document.getElementById("name").value.trim()||"ผู้เล่น",
+    name:document.getElementById("name").value.trim() || "ผู้เล่น",
     avatar:document.getElementById("avatar").value
   };
 }
+
 function createRoom(){
-  if(!socket.connected)return status("ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
+  if(!socket.connected){
+    return status("ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
+  }
   socket.emit("room:create",playerInfo());
 }
+
 function joinRoom(){
-  if(!socket.connected)return status("ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
-  const code=document.getElementById("roomCode").value.trim();
-  if(code.length!==6)return status("กรุณากรอกรหัส 6 หลัก");
-  socket.emit("room:join",{...playerInfo(),code});
+  if(!socket.connected){
+    return status("ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
+  }
+
+  const code = document.getElementById("roomCode").value.trim();
+
+  if(code.length !== 6){
+    return status("กรุณากรอกรหัส 6 หลัก");
+  }
+
+  socket.emit("room:join",{
+    ...playerInfo(),
+    code
+  });
 }
+
 socket.on("room:created",data=>{
-  roomCode=data.code;
-  document.getElementById("roomCode").value=roomCode;
-  document.getElementById("code").textContent=roomCode;
+  roomCode = data.code;
+
+  document.getElementById("roomCode").value = roomCode;
+  document.getElementById("code").textContent = roomCode;
+
   status("สร้างห้องสำเร็จ! แชร์รหัสให้เพื่อนได้เลย");
 });
+
 socket.on("room:joined",data=>{
-  roomCode=data.code;
-  document.getElementById("code").textContent=roomCode;
+  roomCode = data.code;
+
+  document.getElementById("code").textContent = roomCode;
+
   status("เข้าห้องสำเร็จ!");
 });
-socket.on("error:message",msg=>status(msg));
+
+socket.on("error:message",msg=>{
+  status(msg);
+});
 
 socket.on("room:update",data=>{
-  room=data;
-  document.getElementById("count").textContent=data.players.length+"/40";
-  const list=document.getElementById("players");
-  list.innerHTML="";
-  isHost=false;
+  room = data;
+
+  document.getElementById("count").textContent =
+    data.players.length + "/40";
+
+  const list = document.getElementById("players");
+  list.innerHTML = "";
+
+  isHost = false;
+
   data.players.forEach(p=>{
-    if(p.id===myId)isHost=p.isHost;
-    const el=document.createElement("span");
-    el.className="player";
-    el.textContent=p.avatar+" "+p.name+(p.isHost?" 👑":"");
+    if(p.id === myId){
+      isHost = p.isHost;
+    }
+
+    const el = document.createElement("span");
+    el.className = "player";
+    el.textContent =
+      p.avatar + " " + p.name + (p.isHost ? " 👑" : "");
+
     list.appendChild(el);
   });
-  document.getElementById("start").classList.toggle("hidden",!isHost);
+
+  document.getElementById("start")
+    .classList.toggle("hidden",!isHost);
 });
 
 function startGame(){
@@ -158,210 +289,223 @@ function startGame(){
 }
 
 socket.on("game:state",data=>{
-  state=data;
-  myPhase=data.phase;
-  document.getElementById("timer").textContent=data.timeLeft;
-  document.getElementById("spectator").classList.toggle(
-    "hidden",!data.players.some(p=>p.id===myId&&!p.alive)
-  );
+  state = data;
+  myPhase = data.phase;
 
-  const me=data.players.find(p=>p.id===myId);
-  const instruction=document.getElementById("instruction");
+  document.getElementById("timer").textContent =
+    data.timeLeft;
 
-  if(data.phase==="choose"){
-    instruction.textContent="📍 แตะเลือกจุดหลบภัยภายใน 15 วินาที";
-  }else if(data.phase==="run"){
-    instruction.textContent=me&&!me.alive?
-      "👻 คุณตกรอบแล้ว ชมเพื่อนเล่นได้เลย":
-      "🏃 แตะหรือคลิกแผนที่เพื่อวิ่งหนี!";
-  }else if(data.phase==="results"){
-    instruction.textContent="🏆 จบรอบการแข่งขัน!";
-  }else{
-    instruction.textContent="รอเจ้าของห้องเริ่มเกม";
+  const me = data.players.find(p=>p.id === myId);
+
+  document.getElementById("spectator")
+    .classList.toggle(
+      "hidden",
+      !(me && !me.alive)
+    );
+
+  const instruction =
+    document.getElementById("instruction");
+
+  if(data.phase === "choose"){
+    instruction.textContent =
+      "📍 แตะเลือกจุดหลบภัยภายใน 15 วินาที";
   }
+  else if(data.phase === "run"){
+    instruction.textContent =
+      me && !me.alive
+      ? "👻 คุณตกรอบแล้ว ชมเพื่อนเล่นได้เลย"
+      : "🏃 แตะหรือคลิกแผนที่เพื่อวิ่งหนี!";
+  }
+  else if(data.phase === "results"){
+    instruction.textContent = "🏆 จบรอบการแข่งขัน!";
+  }
+  else{
+    instruction.textContent = "รอเจ้าของห้องเริ่มเกม";
+  }
+
   draw();
 });
 
 socket.on("game:notice",msg=>{
-  document.getElementById("notice").textContent=msg;
+  document.getElementById("notice").textContent = msg;
 });
+
 socket.on("game:results",data=>{
-  const box=document.getElementById("results");
-  box.innerHTML="<h3>🏆 ผู้รอดชีวิต "+data.survivors.length+
-    " / "+data.total+"</h3>";
+  const box = document.getElementById("results");
+
+  box.innerHTML =
+    "<h3>🏆 ผู้รอดชีวิต " +
+    data.survivors.length +
+    " / " +
+    data.total +
+    "</h3>";
+
   data.survivors.forEach((p,i)=>{
-    const row=document.createElement("p");
-    row.textContent=(i+1)+". "+p.avatar+" "+p.name;
+    const row = document.createElement("p");
+
+    row.textContent =
+      (i+1) + ". " + p.avatar + " " + p.name;
+
     box.appendChild(row);
   });
-  if(data.survivors.length===0)box.append("ไม่มีผู้รอดชีวิต");
+
+  if(data.survivors.length === 0){
+    box.append("ไม่มีผู้รอดชีวิต");
+  }
 });
 
 socket.on("spectator:cheer",data=>{
-  document.getElementById("notice").textContent=
-    "💬 ผู้ชมส่งกำลังใจ "+data.emoji;
+  document.getElementById("notice").textContent =
+    "💬 ผู้ชมส่งกำลังใจ " + data.emoji;
 });
 
 function cheer(emoji){
   socket.emit("spectator:cheer",emoji);
 }
 
+// คลิกหรือแตะแผนที่เพื่อเลือกจุดและเคลื่อนที่
 canvas.addEventListener("pointerdown",e=>{
-  if(!state)return;
-  const rect=canvas.getBoundingClientRect();
-  const x=(e.clientX-rect.left)/rect.width;
-  const y=(e.clientY-rect.top)/rect.height;
+  if(!state) return;
 
-  if(myPhase==="choose"){
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+
+  if(myPhase === "choose"){
     socket.emit("player:choose",{x,y});
-  }else if(myPhase==="run"){
-    const me=state.players.find(p=>p.id===myId);
-    if(me&&me.alive){
+  }
+  else if(myPhase === "run"){
+    const me = state.players.find(p=>p.id === myId);
+
+    if(me && me.alive){
       socket.emit("player:move",{x,y});
     }
   }
 });
 
 function circle(x,y,r,color){
-  ctx.fillStyle=color;
+  ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x,y,r,0,Math.PI*2);
   ctx.fill();
 }
 
+// วาดเกมบนภาพแผนที่จริง
 function draw(){
-  const w=900,h=600;
+  const w = canvas.width;
+  const h = canvas.height;
+
   ctx.clearRect(0,0,w,h);
 
-  // ทะเล
-  ctx.fillStyle="#278ba0";
-  ctx.fillRect(0,0,w,h);
+  // วาดภาพแผนที่จริง
+  if(mapImage.complete && mapImage.naturalWidth > 0){
+    ctx.drawImage(mapImage,0,0,w,h);
+  }
+  else{
+    ctx.fillStyle = "#278ba0";
+    ctx.fillRect(0,0,w,h);
 
-  // เกาะ
-  ctx.fillStyle="#e8d49a";
-  ctx.beginPath();
-  ctx.ellipse(450,300,420,270,0,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#79b85c";
-  ctx.beginPath();
-  ctx.ellipse(450,295,400,250,0,0,Math.PI*2);
-  ctx.fill();
-
-  // แม่น้ำ
-  ctx.strokeStyle="#46b6d1";
-  ctx.lineWidth=35;
-  ctx.beginPath();
-  ctx.moveTo(80,400);
-  ctx.quadraticCurveTo(270,300,450,430);
-  ctx.quadraticCurveTo(650,530,820,350);
-  ctx.stroke();
-
-  // ถนน
-  ctx.strokeStyle="#d5bd82";
-  ctx.lineWidth=13;
-  ctx.beginPath();
-  ctx.moveTo(100,180);
-  ctx.lineTo(800,180);
-  ctx.lineTo(750,430);
-  ctx.lineTo(180,440);
-  ctx.stroke();
-
-  // ทุ่งนา
-  for(let i=0;i<5;i++){
-    ctx.fillStyle=i%2?"#d4b54c":"#83a747";
-    ctx.fillRect(85+i*58,220,48,45);
+    ctx.fillStyle = "white";
+    ctx.font = "24px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("กำลังโหลดแผนที่...",w/2,h/2);
   }
 
-  // บ้าน
-  for(let i=0;i<12;i++){
-    const x=540+(i%4)*65;
-    const y=100+Math.floor(i/4)*55;
-    ctx.fillStyle="#f5e5bd";
-    ctx.fillRect(x,y,36,30);
-    ctx.fillStyle="#bb5940";
-    ctx.beginPath();
-    ctx.moveTo(x-4,y);
-    ctx.lineTo(x+18,y-18);
-    ctx.lineTo(x+40,y);
-    ctx.fill();
-  }
+  if(!state) return;
 
-  // ภูเขาไฟกลางเกาะ
-  ctx.fillStyle="#66534b";
-  ctx.beginPath();
-  ctx.moveTo(330,350);
-  ctx.lineTo(380,235);
-  ctx.lineTo(420,195);
-  ctx.lineTo(470,215);
-  ctx.lineTo(530,350);
-  ctx.fill();
+  // วาดภัยพิบัติ
+  (state.hazards || []).forEach(hz=>{
+    const x = hz.x*w;
+    const y = hz.y*h;
+    const r = hz.r*w;
 
-  ctx.fillStyle="#ff642e";
-  ctx.beginPath();
-  ctx.ellipse(450,220,39,15,0,0,Math.PI*2);
-  ctx.fill();
+    if(hz.kind === "rock"){
+      circle(
+        x,y,r,
+        hz.warning > 0
+          ? "rgba(255,30,30,.30)"
+          : "rgba(255,70,20,.8)"
+      );
 
-  ctx.fillStyle="#ffd23f";
-  ctx.beginPath();
-  ctx.ellipse(450,220,20,7,0,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#382f31";
-  ctx.beginPath();
-  ctx.arc(450,215,16,Math.PI,Math.PI*2);
-  ctx.fill();
-
-  // ลาวา
-  if(state){
-    state.hazards.forEach(hz=>{
-      const x=hz.x*w,y=hz.y*h,r=hz.r*w;
-      if(hz.kind==="rock"){
-        circle(x,y,r,hz.warning>0?
-          "rgba(255,30,30,.30)":"rgba(255,70,20,.8)");
-        ctx.strokeStyle="#ff3333";
-        ctx.lineWidth=3;
-        ctx.beginPath();
-        ctx.arc(x,y,r,0,Math.PI*2);
-        ctx.stroke();
-      }else if(hz.kind==="gas"){
-        circle(x,y,r,"rgba(140,210,140,.45)");
-      }else{
-        circle(x,y,r,"rgba(255,75,0,.65)");
-      }
-    });
-
-    state.extraction.forEach(e=>{
-      circle(e.x*w,e.y*h,e.r*w,"rgba(40,220,255,.25)");
-      ctx.strokeStyle="#d9ffff";
-      ctx.lineWidth=4;
+      ctx.strokeStyle = "#ff3333";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(e.x*w,e.y*h,e.r*w,0,Math.PI*2);
+      ctx.arc(x,y,r,0,Math.PI*2);
       ctx.stroke();
-      ctx.fillStyle="white";
-      ctx.font="25px Arial";
-      ctx.fillText(e.label,e.x*w-13,e.y*h+9);
-    });
+    }
+    else if(hz.kind === "gas"){
+      circle(x,y,r,"rgba(140,210,140,.45)");
+    }
+    else{
+      circle(x,y,r,"rgba(255,75,0,.65)");
+    }
+  });
 
-    state.players.forEach(p=>{
-      if(!p.alive)return;
-      const x=p.x*w,y=p.y*h;
-      circle(x,y,p.id===myId?16:10,p.color);
-      ctx.strokeStyle="white";
-      ctx.lineWidth=2;
-      ctx.stroke();
-      ctx.font=p.id===myId?"22px Arial":"16px Arial";
-      ctx.textAlign="center";
-      ctx.fillStyle="white";
-      ctx.fillText(p.avatar,x,y+6);
-      if(p.id===myId){
-        ctx.font="bold 13px Arial";
-        ctx.fillText(p.name,x,y-23);
-      }
-    });
-  }
+  // วาดจุดรับตัว
+  (state.extraction || []).forEach(e=>{
+    circle(
+      e.x*w,
+      e.y*h,
+      e.r*w,
+      "rgba(40,220,255,.25)"
+    );
+
+    ctx.strokeStyle = "#d9ffff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(e.x*w,e.y*h,e.r*w,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.fillStyle = "white";
+    ctx.font = "25px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      e.label,
+      e.x*w,
+      e.y*h+9
+    );
+  });
+
+  // วาดผู้เล่น
+  (state.players || []).forEach(p=>{
+    if(!p.alive) return;
+
+    const x = p.x*w;
+    const y = p.y*h;
+
+    circle(
+      x,y,
+      p.id === myId ? 16 : 10,
+      p.color || "#ffffff"
+    );
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(
+      x,y,
+      p.id === myId ? 16 : 10,
+      0,
+      Math.PI*2
+    );
+    ctx.stroke();
+
+    ctx.font = p.id === myId ? "22px Arial" : "16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "white";
+
+    ctx.fillText(p.avatar,x,y+6);
+
+    if(p.id === myId){
+      ctx.font = "bold 13px Arial";
+      ctx.fillText(p.name,x,y-23);
+    }
+  });
 }
+
 draw();
 </script>
+
 </body>
 </html>
