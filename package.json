@@ -1,0 +1,10 @@
+{
+  "name": "volcano-survival-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "40-player online 2D volcano survival game",
+  "main": "server.js",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=18"},
+  "dependencies": {"express": "^4.21.2", "socket.io": "^4.8.1"}
+}
