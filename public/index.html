@@ -17,7 +17,14 @@ input,select,button{padding:12px;border:0;border-radius:8px;margin:4px;font-size
 button{background:#ffb83d;color:#30200a;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 input{max-width:180px}
-#game{width:100%;aspect-ratio:3/2;background:#278ba0;border-radius:14px;display:block;touch-action:none}
+#game{
+  width:100%;
+  aspect-ratio:3/2;
+  background:#278ba0 url("map.png") center/100% 100% no-repeat;
+  border-radius:14px;
+  display:block;
+  touch-action:none;
+}
 #status{color:#ffe08a;font-weight:bold}
 #players{display:flex;flex-wrap:wrap;gap:7px}
 .player{background:#315c70;padding:6px 10px;border-radius:20px}
